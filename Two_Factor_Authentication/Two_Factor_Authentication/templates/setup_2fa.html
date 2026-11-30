@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Enable Two-Factor Authentication | CyberGuard 2FA{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="card" style="max-width: 540px; text-align: center;">
+        <div class="card-header">
+            <div class="badge-shield">TOTP Enrollment &bull; RFC 6238</div>
+            <h1>Configure Authenticator App</h1>
+            <p>Scan the QR code below using <strong>Google Authenticator</strong> or <strong>Microsoft Authenticator</strong>.</p>
+        </div>
+
+        <div class="qr-box">
+            <img src="{{ qr_data_uri }}" alt="2FA Setup QR Code">
+        </div>
+
+        <p style="font-size: 0.85rem; color: var(--text-secondary);">
+            Cannot scan the QR code? Enter this Base32 Setup Key manually in your app:
+        </p>
+        <div class="secret-code-box">{{ secret_key }}</div>
+
+        <form method="POST" action="{{ url_for('setup_2fa') }}" style="text-align: left;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label" for="otp_code">Enter 6-Digit Verification Code from App</label>
+                <input type="text" id="otp_code" name="otp_code" class="form-control otp-input"
+                       inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required autofocus>
+            </div>
+
+            <div class="totp-timer-wrap">
+                <div class="totp-timer-text">
+                    <span>Code Refresh Countdown</span>
+                    <span id="totp-seconds-left">30s</span>
+                </div>
+                <div class="strength-bar-bg">
+                    <div id="totp-countdown-bar" class="strength-bar-fill" style="width: 100%; background-color: #06b6d4;"></div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Verify &amp; Activate 2FA</button>
+        </form>
+
+        <div class="auth-footer">
+            <a href="{{ url_for('dashboard') }}">Cancel and return to Dashboard</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

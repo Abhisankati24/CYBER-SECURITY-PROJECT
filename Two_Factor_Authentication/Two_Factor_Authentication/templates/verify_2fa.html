@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Two-Factor Verification | CyberGuard 2FA{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="card auth-card">
+        <div class="card-header">
+            <div class="badge-shield">Factor 2 &bull; Possession Verification</div>
+            <h1>2FA Security Check</h1>
+            <p>Enter the 6-digit code from Google or Microsoft Authenticator for <strong>{{ email }}</strong></p>
+        </div>
+
+        <form method="POST" action="{{ url_for('verify_2fa') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label" for="otp_code">6-Digit One-Time Password</label>
+                <input type="text" id="otp_code" name="otp_code" class="form-control otp-input"
+                       inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required autofocus>
+            </div>
+
+            <div class="totp-timer-wrap">
+                <div class="totp-timer-text">
+                    <span>Current 30s TOTP Window</span>
+                    <span id="totp-seconds-left">30s</span>
+                </div>
+                <div class="strength-bar-bg">
+                    <div id="totp-countdown-bar" class="strength-bar-fill" style="width: 100%; background-color: #06b6d4;"></div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Verify &amp; Access Dashboard</button>
+        </form>
+
+        <div class="auth-footer">
+            <a href="{{ url_for('login') }}">&larr; Back to Login</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

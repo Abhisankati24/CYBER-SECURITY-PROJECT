@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Security Dashboard | CyberGuard 2FA{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div>
+        <h1 style="font-size: 1.65rem;">Security Control Dashboard</h1>
+        <p style="color: var(--text-secondary); font-size: 0.92rem;">
+            Authenticated Session: <strong style="color: var(--accent-cyan);">{{ auth_method }}</strong>
+        </p>
+    </div>
+    <div>
+        {% if user['is_2fa_enabled'] == 1 %}
+            <span class="status-pill status-enabled">&#9679; 2FA Protection: ACTIVE</span>
+        {% else %}
+            <span class="status-pill status-disabled">&#9888; 2FA Protection: DISABLED</span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- User Profile Card -->
+    <div class="card">
+        <h2 style="font-size: 1.15rem; margin-bottom: 1rem; color: var(--accent-cyan);">User Identity Profile</h2>
+        <div class="info-row">
+            <span class="info-label">Full Name</span>
+            <span class="info-value">{{ user['full_name'] }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Email Address</span>
+            <span class="info-value">{{ user['email'] }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Account Created</span>
+            <span class="info-value">{{ user['created_at'] }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Last Login</span>
+            <span class="info-value">{{ user['last_login_at'] or 'Current Session' }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Password Storage</span>
+            <span class="info-value" style="color: var(--accent-green);">bcrypt Salted Hash</span>
+        </div>
+    </div>
+
+    <!-- 2FA Management Card -->
+    <div class="card">
+        <h2 style="font-size: 1.15rem; margin-bottom: 1rem; color: var(--accent-cyan);">Two-Factor Authentication (TOTP)</h2>
+        {% if user['is_2fa_enabled'] == 1 %}
+            <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 1.1rem;">
+                Your account is protected by Time-Based One-Time Passwords (RFC 6238). Every login requires a fresh 6-digit code from your authenticator app.
+            </p>
+            <form method="POST" action="{{ url_for('disable_2fa') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                    <label class="form-label" for="confirm_password">Confirm Password to Disable 2FA</label>
+                    <input type="password" id="confirm_password" name="confirm_password" class="form-control"
+                           placeholder="Enter your account password" required>
+                </div>
+                <button type="submit" class="btn btn-danger btn-block">Disable Two-Factor Authentication</button>
+            </form>
+        {% else %}
+            <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+                Your account currently relies only on a password. Enable TOTP Two-Factor Authentication using Google or Microsoft Authenticator to block unauthorized logins.
+            </p>
+            <a href="{{ url_for('setup_2fa') }}" class="btn btn-primary btn-block">Enable Two-Factor Authentication</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Security Audit Logs -->
+<div class="card">
+    <h2 style="font-size: 1.15rem; margin-bottom: 0.35rem; color: var(--accent-cyan);">Recent Security Audit Logs</h2>
+    <p style="font-size: 0.85rem; color: var(--text-secondary);">Real-time telemetry of authentication events recorded for your account.</p>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>Event Type</th>
+                    <th>Status</th>
+                    <th>IP Address</th>
+                    <th>Security Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">{{ log['created_at'] }}</td>
+                    <td>{{ log['event_type'] }}</td>
+                    <td><span class="tag-{{ log['status']|lower }}">{{ log['status'] }}</span></td>
+                    <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">{{ log['ip_address'] }}</td>
+                    <td>{{ log['details'] }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-muted);">No security events recorded yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

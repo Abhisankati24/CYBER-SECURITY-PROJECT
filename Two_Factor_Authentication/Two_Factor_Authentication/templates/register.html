@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Register Account | CyberGuard 2FA{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="card auth-card">
+        <div class="card-header">
+            <div class="badge-shield">Step 1 &bull; Identity Enrollment</div>
+            <h1>Create Account</h1>
+            <p>Register with a strong password to begin securing your identity</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('register') }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label" for="full_name">Full Name</label>
+                <input type="text" id="full_name" name="full_name" class="form-control"
+                       placeholder="e.g., Aarav Sharma" value="{{ full_name or '' }}" required minlength="2" maxlength="80">
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control"
+                       placeholder="student@university.edu" value="{{ email or '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control"
+                       placeholder="Create a strong password" required minlength="8">
+                <div class="strength-bar-bg">
+                    <div id="strength-fill" class="strength-bar-fill"></div>
+                </div>
+                <div id="strength-text" class="password-hint">Min 8 chars, uppercase, lowercase, number &amp; symbol</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="confirm_password">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" class="form-control"
+                       placeholder="Re-enter your password" required minlength="8">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Create Protected Account</button>
+        </form>
+
+        <div class="auth-footer">
+            Already have an account? <a href="{{ url_for('login') }}">Sign in here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

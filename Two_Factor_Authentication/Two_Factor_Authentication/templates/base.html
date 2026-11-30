@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CyberGuard 2FA Security System{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/shield.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="brand">
+            <div class="brand-icon">
+                <img src="{{ url_for('static', filename='images/shield.svg') }}" alt="Shield" width="22" height="22">
+            </div>
+            <div>CyberGuard <span>2FA</span></div>
+        </a>
+        <div class="nav-links">
+            {% if session.get('user_id') and session.get('authenticated') %}
+                <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+                <form action="{{ url_for('logout') }}" method="POST" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline" style="padding: 0.4rem 0.85rem; font-size: 0.85rem;">Logout</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+                <a href="{{ url_for('register') }}" class="btn btn-primary" style="padding: 0.45rem 0.95rem; font-size: 0.88rem;">Get Started</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="main-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="alerts-container">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}" role="alert">
+                            <span>{{ message }}</span>
+                            <button type="button" class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        CyberGuard Two-Factor Authentication (2FA) System &bull; RFC 6238 TOTP &amp; bcrypt Hardened Identity Portal
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

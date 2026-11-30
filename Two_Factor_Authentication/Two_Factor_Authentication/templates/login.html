@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Secure Login | CyberGuard 2FA{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="card auth-card">
+        <div class="card-header">
+            <div class="badge-shield">Factor 1 &bull; Knowledge Verification</div>
+            <h1>Sign In</h1>
+            <p>Enter your registered email and password to authenticate</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label class="form-label" for="email">Email Address</label>
+                <input type="email" id="email" name="email" class="form-control"
+                       placeholder="you@example.com" value="{{ email or '' }}" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="password">Password</label>
+                <input type="password" id="password" name="password" class="form-control"
+                       placeholder="Enter your password" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Continue to Verification</button>
+        </form>
+
+        <div class="auth-footer">
+            Don't have an account yet? <a href="{{ url_for('register') }}">Register now</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

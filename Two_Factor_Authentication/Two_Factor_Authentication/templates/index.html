@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}CyberGuard 2FA | Enterprise Multi-Factor Identity Protection{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="badge-shield">RFC 6238 TOTP &bull; Zero-Trust Access Control</div>
+    <h1>Next-Generation <span>Two-Factor Authentication</span> System</h1>
+    <p>
+        Defend user accounts against credential stuffing, phishing, and brute-force attacks by combining
+        cryptographic bcrypt password hashing with time-based 6-digit one-time passwords.
+    </p>
+    <div class="hero-actions">
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Create Secure Account</a>
+        <a href="{{ url_for('login') }}" class="btn btn-outline">Sign In to Portal</a>
+    </div>
+</section>
+
+<section class="features-grid">
+    <div class="feature-box">
+        <h3>1. Cryptographic Password Hashing</h3>
+        <p>Passwords are salted and hashed with adaptive bcrypt (12 rounds). Plain-text credentials are never stored.</p>
+    </div>
+    <div class="feature-box">
+        <h3>2. Authenticator App Integration</h3>
+        <p>Instant QR code provisioning compatible with Google Authenticator, Microsoft Authenticator, and Authy.</p>
+    </div>
+    <div class="feature-box">
+        <h3>3. Replay &amp; Expiration Defense</h3>
+        <p>Strict 30-second TOTP validation windows with single-use step tracking to prevent OTP replay attacks.</p>
+    </div>
+    <div class="feature-box">
+        <h3>4. Brute-Force &amp; CSRF Shield</h3>
+        <p>Automated account lockouts, endpoint rate limiting, CSRF tokens, and real-time security audit logging.</p>
+    </div>
+</section>
+{% endblock %}
